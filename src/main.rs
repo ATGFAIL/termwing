@@ -1,6 +1,7 @@
 mod auth;
 mod files;
 mod jobs;
+mod site;
 mod tools;
 mod worker;
 use rmcp::{
@@ -80,12 +81,7 @@ async fn main() -> Result<(), Error> {
             );
         }
         "connect" => {
-            let mut link = url::Url::parse("https://claude.ai/customize/connectors")?;
-            link.query_pairs_mut()
-                .append_pair("modal", "add-custom-connector")
-                .append_pair("connectorName", "Termwing")
-                .append_pair("connectorUrl", &format!("{issuer}/mcp"));
-            println!("{link}");
+            println!("{}", site::connector_url(&issuer));
         }
         "serve" => {
             let auth = auth::Auth::new(database()?, issuer.clone())?;

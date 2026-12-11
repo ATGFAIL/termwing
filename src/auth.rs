@@ -82,6 +82,7 @@ pub fn revoke(db: &Connection) -> rusqlite::Result<()> {
 
 #[derive(Clone)]
 pub struct Auth {
+    web: Option<crate::site::Site>,
     db: Arc<Mutex<Connection>>,
     issuer: String,
     host: String,
@@ -101,6 +102,8 @@ impl Auth {
         let host = issuer.split_once("://").unwrap().1.to_owned();
         let resource = format!("{issuer}/mcp");
         Ok(Self {
+            web: crate::site::Site::load()
+                .map_err(|_| "Check the static assets in TERMWING_WEB_DIR")?,
             db: Arc::new(Mutex::new(db)),
             issuer,
             host,
@@ -130,6 +133,9 @@ impl Auth {
     pub fn routes(self, mcp: Router) -> Router {
         let mcp = mcp.route_layer(middleware::from_fn_with_state(self.clone(), guard));
         Router::new()
+            .route("/", get(home))
+            .route("/connect", get(connect))
+            .route("/ui/v0.2.0/{name}", get(asset))
             .route(
                 "/health",
                 get(|| async {
@@ -149,6 +155,26 @@ impl Auth {
     }
 }
 
+async fn home(State(a): State<Auth>) -> Response {
+    if let Some(web) = a.web {
+        web.render(None)
+    } else {
+        Html("<!doctype html><html lang=th><meta charset=utf-8><title>Termwing</title><h1>Termwing</h1><a href=/connect>เชื่อมต่อกับ Claude</a></html>").into_response()
+    }
+}
+async fn connect(State(a): State<Auth>) -> Response {
+    Redirect::to(crate::site::connector_url(&a.issuer).as_str()).into_response()
+}
+async fn asset(
+    State(a): State<Auth>,
+    axum::extract::Path(name): axum::extract::Path<String>,
+) -> Response {
+    if let Some(web) = a.web {
+        web.asset(&name)
+    } else {
+        StatusCode::NOT_FOUND.into_response()
+    }
+}
 async fn headers(State(a): State<Auth>, req: Request, next: Next) -> Response {
     let host = req
         .headers()
@@ -165,10 +191,11 @@ async fn headers(State(a): State<Auth>, req: Request, next: Next) -> Response {
     }
     let mut r = next.run(req).await;
     let h = r.headers_mut();
-    h.insert(header::CACHE_CONTROL, "no-store".parse().unwrap());
+    h.entry(header::CACHE_CONTROL)
+        .or_insert("no-store, no-transform".parse().unwrap());
     h.insert("referrer-policy", "strict-origin".parse().unwrap());
     h.insert("x-content-type-options", "nosniff".parse().unwrap());
-    h.insert("content-security-policy","default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://claude.ai".parse().unwrap());
+    h.insert("content-security-policy","default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://claude.ai".parse().unwrap());
     r
 }
 
@@ -228,6 +255,7 @@ async fn register(State(a): State<Auth>, Json(r): Json<Registration>) -> Reply {
 }
 #[derive(Deserialize)]
 struct Authorize {
+    simple: Option<u8>,
     client_id: String,
     redirect_uri: String,
     response_type: String,
@@ -277,6 +305,9 @@ async fn authorize(State(a): State<Auth>, Query(q): Query<Authorize>) -> Reply {
             scope
         ],
     )?;
+    if let Some(web) = a.web.filter(|_| q.simple != Some(1)) {
+        return Ok(web.render(Some(&id)));
+    }
     Ok(Html(include_str!("pair.html").replace("{FLOW}", &id)).into_response())
 }
 #[derive(Deserialize)]

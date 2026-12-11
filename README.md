@@ -64,6 +64,20 @@ termwing serve
 
 ดู [วิธีตั้งค่า Custom Connector ของ Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) รุ่นนี้ใช้ callback ของ Claude บนเว็บและแอปที่ `https://claude.ai/api/mcp/auth_callback` เท่านั้น สำหรับไคลเอนต์ที่ต้องใช้ loopback callback ให้ใช้ stdio
 
+## หน้าเว็บ GPUI
+
+ดาวน์โหลด `termwing-web.tar.gz` กับไฟล์ตรวจสอบจาก Release รุ่นเดียวกัน หากต้องการหน้าแรกและหน้าจับคู่ที่เขียนด้วย Rust และ GPUI Kit ดู [วิธีเปิดใช้เว็บ](web/README.md) สำหรับเครื่องที่ต้องการใช้เฉพาะ MCP และฟอร์มแบบเบา ให้รันโดยไม่กำหนดตัวแปรนี้
+
+```sh
+sha256sum -c termwing-web.tar.gz.sha256
+mkdir -p "$HOME/termwing-ui"
+tar xzf termwing-web.tar.gz -C "$HOME/termwing-ui"
+export TERMWING_WEB_DIR="$HOME/termwing-ui"
+termwing serve
+```
+
+เก็บโฟลเดอร์เว็บไว้นอกพื้นที่ที่ Shell เขียนได้ ใช้ HTTPS บนโดเมนที่คุณดูแล และตั้งให้ proxy เคารพ Content-Type และ Content-Encoding ของ WebAssembly
+
 ## ตั้งค่าและยกเลิก
 
 | ตัวแปร | ค่าเริ่มต้นและการใช้งาน |

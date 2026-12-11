@@ -161,7 +161,17 @@ impl Jobs {
         }
         let id = format!("{:032x}", rand::random::<u128>());
         let output = Shared::default();
-        let mut cmd = Command::new("/bin/sh");
+        let mut cmd = if std::env::var_os("TERMWING_GUARDED_SHELL").is_some() {
+            let me = std::env::args_os().next().ok_or("Missing program path")?;
+            if !Path::new(&me).is_absolute() {
+                return Err("Start Termwing by absolute path for guarded shells".to_owned());
+            }
+            let mut child = Command::new(me);
+            child.arg("__worker");
+            child
+        } else {
+            Command::new("/bin/sh")
+        };
         cmd.env_clear()
             .env("PATH", "/usr/local/bin:/usr/bin:/bin")
             .env("HOME", &self.work)
@@ -205,7 +215,11 @@ impl Jobs {
         let result = output.clone();
         tokio::spawn(async move {
             let (status, exit) = tokio::select! {
-                r=child.wait()=>("exited",r.ok().and_then(|s|s.code())),
+                r=child.wait()=>match r {
+                    Ok(status) if status.code().is_some()=>("exited", status.code()),
+                    Ok(_)=>("signalled",None),
+                    Err(_)=>("wait_failed",None),
+                },
                 _=tokio::time::sleep(Duration::from_secs(seconds))=>("timeout",None),
                 _=cancel=>("cancelled",None),
             };

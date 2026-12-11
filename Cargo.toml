@@ -13,6 +13,7 @@ base64 = "0.22"
 cap-std = "3"
 globset = "0.4"
 libc = "0.2"
+landlock = "0.4.8"
 rand = "0.10"
 rmcp = { version = "3.13", default-features = false, features = ["server", "macros", "transport-streamable-http-server", "transport-io"] }
 rusqlite = { version = "0.44", features = ["bundled"] }

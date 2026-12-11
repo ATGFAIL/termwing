@@ -2,6 +2,7 @@ mod auth;
 mod files;
 mod jobs;
 mod tools;
+mod worker;
 use rmcp::{
     ServiceExt,
     transport::streamable_http_server::{
@@ -51,6 +52,9 @@ async fn main() -> Result<(), Error> {
     }
     unsafe {
         libc::umask(0o077);
+    }
+    if action == "__worker" {
+        return worker::shell();
     }
     let work = env::var_os("TERMWING_WORKSPACE")
         .map(PathBuf::from)

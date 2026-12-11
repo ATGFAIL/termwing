@@ -65,3 +65,5 @@ if __name__=="__main__":
         (base/"secret").write_text("safe")
         (base/"work").mkdir()
         stdio(base/"work")
+        import oauth
+        oauth.local(binary,base)

@@ -162,8 +162,14 @@ impl View {
         let b = self.b;
         let action = Button::new("authorize")
             .primary()
+            .bg(rgb(tint(b)))
+            .text_color(rgb(0x090b12))
+            .font_weight(FontWeight::SEMIBOLD)
             .w_full()
             .with_size(px(48.))
+            .h(px(48.))
+            .rounded(px(10.))
+            .cursor_pointer()
             .label("อนุญาตและกลับไปยัง Claude")
             .on_click(cx.listener(|view, _, _, cx| {
                 view.feedback = true;
@@ -223,7 +229,14 @@ impl View {
         };
         let cta = Button::new("pair")
             .primary()
+            .bg(rgb(tint(b)))
+            .text_color(rgb(0x090b12))
+            .font_weight(FontWeight::SEMIBOLD)
             .with_size(px(48.))
+            .h(px(48.))
+            .rounded(px(10.))
+            .cursor_pointer()
+            .w(px(if mobile { 172. } else { 186. }))
             .label("เชื่อมต่อกับ Claude")
             .on_click(cx.listener(|view, _, _, cx| {
                 view.pair = true;
@@ -232,6 +245,12 @@ impl View {
         let git = Button::new("git")
             .ghost()
             .with_size(px(48.))
+            .h(px(48.))
+            .rounded(px(10.))
+            .cursor_pointer()
+            .border_1()
+            .border_color(rgb(HAIR))
+            .w(px(124.))
             .label("ดูบน GitHub")
             .on_click(|_, _, _| {
                 let _ = web_sys::window()

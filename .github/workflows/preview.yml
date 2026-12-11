@@ -30,7 +30,7 @@ jobs:
           key: gpui-013-${{ hashFiles('web/Cargo.toml') }}-${{ github.run_id }}
           restore-keys: |
             gpui-013-
-      - run: cargo rustc --target wasm32-unknown-unknown -- -C link-arg=-zstack-size=8388608
+      - run: cargo rustc --locked --target wasm32-unknown-unknown -- -C link-arg=-zstack-size=8388608
       - run: |
           curl -fsSL https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/wasm-bindgen-0.2.130-x86_64-unknown-linux-musl.tar.gz -o cli.tar.gz
           echo "9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f  cli.tar.gz" | sha256sum -c -

@@ -166,7 +166,7 @@ async fn headers(State(a): State<Auth>, req: Request, next: Next) -> Response {
     let mut r = next.run(req).await;
     let h = r.headers_mut();
     h.insert(header::CACHE_CONTROL, "no-store".parse().unwrap());
-    h.insert("referrer-policy", "no-referrer".parse().unwrap());
+    h.insert("referrer-policy", "strict-origin".parse().unwrap());
     h.insert("x-content-type-options", "nosniff".parse().unwrap());
     h.insert("content-security-policy","default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://claude.ai".parse().unwrap());
     r

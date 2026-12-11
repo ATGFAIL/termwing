@@ -33,6 +33,8 @@ def exercise(issuer, pair, revoke, remote=False):
         result = response.read()
         connection.close()
         assert response.status == status, (path.split("?")[0], response.status, status)
+        if path.startswith("/authorize?") and status == 200:
+            assert response.headers.get("Referrer-Policy") == "strict-origin"
         if status == 303:
             return response.headers["Location"]
         if status == 401:
@@ -63,6 +65,7 @@ def exercise(issuer, pair, revoke, remote=False):
     authorize(dict(auth, resource=issuer+"/other"),400)
     flow = re.search(r'name="flow" value="([^"]+)"',authorize(auth))[1]
     origin_header = {"Origin":issuer}
+    http("/authorize", {"flow":flow,"pairing":"wrong"}, form=True, status=403, extra={"Origin":"null"})
     http("/authorize", {"flow":flow,"pairing":"wrong"}, form=True, status=403, extra=origin_header)
     proof = pair()
     redirect = http("/authorize", {"flow":flow,"pairing":proof},form=True,status=303,extra=origin_header)

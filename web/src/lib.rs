@@ -209,7 +209,7 @@ impl View {
                     .child(label("termwing pair", 16., WHITE)),
             )
             .child(label("รันคำสั่งนี้บนเครื่องของคุณ แล้ววางรหัสด้านล่าง", 14., MUTED))
-            .child(Input::new(&self.code).h(px(48.)))
+            .child(Input::new(&self.code).large().min_h(px(48.)))
             .child(label(msg, 13., if self.feedback { tint(b) } else { MUTED }))
             .child(action)
             .child(

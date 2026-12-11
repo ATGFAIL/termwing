@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เชื่อม Claude กับ Termwing</title>
+<style>
+:root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#050506;color:#f5f5fa}
+body{max-width:26rem;margin:10vh auto;padding:1.4rem}h1{font-size:1.55rem}p{color:#c2c3d1}
+code{color:#b6c6ff}input,button{width:100%;font:inherit;box-sizing:border-box;padding:.8rem;border-radius:.75rem;margin:.5rem 0;background:#101117;border:1px solid #454759;color:inherit}
+button{font-weight:bold;background:#a9baff;color:#111325;cursor:pointer}
+</style>
+<main>
+<code>&gt;_ Termwing</code>
+<h1>เชื่อม Claude กับเครื่องนี้</h1>
+<p>Claude จะอ่านและแก้ไฟล์ รวมทั้งรันคำสั่งตามสิทธิ์ของบัญชีที่เปิด Termwing ได้ เชื่อมต่อเฉพาะเมื่อคุณเริ่มรายการนี้เองจาก <code>claude.ai</code></p>
+<p>รัน <code>termwing pair</code> บนเครื่องที่ติดตั้ง แล้ววางรหัสที่นี่ รหัสใช้ได้ครั้งเดียวภายใน 5 นาที อย่าส่งรหัสในแชต</p>
+<form method="post" action="/authorize">
+<input type="hidden" name="flow" value="{FLOW}">
+<label>รหัสจับคู่<input name="pairing" required type="password" autocomplete="one-time-code" maxlength="64"></label>
+<button>อนุญาตและกลับไปยัง claude.ai</button>
+</form>
+<p>ปิดหน้านี้เพื่อยกเลิก</p>
+</main>
+</html>

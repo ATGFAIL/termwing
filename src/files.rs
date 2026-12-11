@@ -68,7 +68,7 @@ fn load(dir: &Dir, path: &Path) -> io::Result<String> {
     }
     let mut s = String::new();
     f.take(FILE_LIMIT + 1).read_to_string(&mut s)?;
-    if s.len() > FILE_LIMIT || s.contains('\0') {
+    if (s.len() as u64) > FILE_LIMIT || s.contains('\0') {
         return Err(invalid("Expected UTF-8 text up to 1 MiB"));
     }
     Ok(s)

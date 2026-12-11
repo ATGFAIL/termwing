@@ -1,0 +1,10 @@
+/target/
+/.termwing/
+/workspace/
+.env*
+*.db*
+*.sqlite*
+*.pem
+*.key
+__pycache__/
+.DS_Store

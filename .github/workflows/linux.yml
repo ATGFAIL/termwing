@@ -1,0 +1,28 @@
+name: Linux
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: rustup update stable --no-self-update && rustup default stable
+      - run: cargo fmt --all --check
+      - run: cargo build --locked --release
+      - run: python3 tests/smoke.py target/release/termwing
+      - run: |
+          cd target/release
+          sha256sum termwing > termwing.sha256
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: termwing-linux-x86_64
+          path: |
+            target/release/termwing
+            target/release/termwing.sha256

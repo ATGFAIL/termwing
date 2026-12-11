@@ -172,9 +172,19 @@ impl Jobs {
         } else {
             Command::new("/bin/sh")
         };
-        cmd.env_clear()
-            .env("PATH", "/usr/local/bin:/usr/bin:/bin")
-            .env("HOME", &self.work)
+        let home = std::env::var_os("TERMWING_SHELL_HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| self.work.clone());
+        if !home.is_absolute() || !home.is_dir() {
+            return Err("TERMWING_SHELL_HOME must name an existing absolute directory".into());
+        }
+        if home != self.work && home.join("tmp").is_dir() {
+            cmd.env_clear().env("TMPDIR", home.join("tmp"));
+        } else {
+            cmd.env_clear();
+        }
+        cmd.env("PATH", "/usr/local/bin:/usr/bin:/bin")
+            .env("HOME", &home)
             .env("LANG", "C.UTF-8")
             .current_dir(&self.work)
             .stdout(Stdio::piped())

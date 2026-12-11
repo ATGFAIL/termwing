@@ -14,6 +14,11 @@ pub fn shell() -> Result<(), Box<dyn std::error::Error>> {
         .handle_access(all)?
         .create()?
         .add_rule(PathBeneath::new(PathFd::new(".")?, all))?;
+    if let Some(home) = env::var_os("HOME") {
+        if Path::new(&home).canonicalize()? != env::current_dir()? {
+            rules = rules.add_rule(PathBeneath::new(PathFd::new(&home)?, all))?;
+        }
+    }
     for path in ["/bin", "/usr", "/lib", "/lib64", "/etc"] {
         if Path::new(path).exists() {
             rules = rules.add_rule(PathBeneath::new(

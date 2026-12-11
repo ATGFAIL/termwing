@@ -14,7 +14,10 @@ def request(method,params,seq=1):
     return {"jsonrpc":"2.0","id":seq,"method":method,"params":params}
 
 def stdio(root):
-    with subprocess.Popen([binary, "stdio"], cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as child:
+    home=root.parent/"home"
+    (home/"tmp").mkdir(parents=True)
+    env={"PATH":os.environ["PATH"], "TERMWING_SHELL_HOME":str(home)}
+    with subprocess.Popen([binary, "stdio"], env=env, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as child:
         def send(msg):
             child.stdin.write(json.dumps(msg)+"\n")
             child.stdin.flush()
@@ -43,6 +46,7 @@ def stdio(root):
             call("write",True,path=path,text="wrong",overwrite=True)
         assert (root.parent/"secret").read_text()=="safe"
         assert json.loads(call("exec",command="printf OK"))["output"]=="OK"
+        assert json.loads(call("exec",command='printf "%s:%s" "$HOME" "$TMPDIR"'))["output"]==f"{home}:{home}/tmp"
         assert json.loads(call("exec",True,command="sleep 3",timeout_secs=1))["status"]=="timeout"
         res=json.loads(call("exec",command="sleep 20",background=True))
         call("jobs",id=res["id"],action="cancel")
